@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rapunzel · Internship Countdown</title>
+<style>
+:root{
+  --bg:#fbf7ff;--panel:#fffaff;--panel2:#f4eafa;
+  --purple:#8d69b4;--purple-deep:#69458f;--lavender:#e9d8f5;
+  --gold:#d7ad55;--gold-light:#f3dfaa;--muted:#887b91;
+  --ink:#493b57;--white:#fffaff
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(120,70,170,.55),transparent 55%),
+    radial-gradient(circle at 85% 90%,rgba(230,170,80,.18),transparent 35%),
+    linear-gradient(180deg,#1a0f33 0%,#2a1748 45%,#3a2056 100%);
+  color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:block;padding:24px 24px 48px;overflow-x:hidden;background-attachment:fixed
+}
+main{width:min(760px,100%);position:relative;z-index:1;margin:0 auto}
+
+/* ---------- Full-screen night lantern background ---------- */
+.bgsky{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero{position:relative;height:clamp(420px,66vh,620px);padding-top:clamp(8px,4vh,40px)}
+.boat{
+  position:absolute;left:50%;bottom:0;width:min(62%,400px);
+  transform:translateX(-50%);transform-origin:50% 80%;
+  animation:bob 5.2s ease-in-out infinite;overflow:visible;z-index:1
+}
+.has-bg .boat{display:none}
+.ripple{transform-origin:160px 124px;animation:ripple 4s ease-out infinite}
+.ripple.r2{animation-delay:-2s}
+.held-lantern{animation:flicker 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0) rotate(-1.2deg)}50%{transform:translate(-50%,-5px) rotate(1.2deg)}}
+@keyframes ripple{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.35);opacity:0}}
+@keyframes flicker{0%,100%{opacity:1}45%{opacity:.86}60%{opacity:.97}}
+@media(prefers-reduced-motion:reduce){.boat,.ripple,.held-lantern{animation:none}}
+
+.eyebrow{text-shadow:0 1px 8px rgba(20,6,30,.8);
+  color:var(--gold-light);letter-spacing:.2em;font-size:.72rem;font-weight:750;
+  text-transform:uppercase;text-align:center
+}
+h1{text-align:center;font-size:clamp(1.7rem,5vw,2.8rem);margin:12px 0 8px;line-height:1.25;color:#fbeeff;
+  text-shadow:0 2px 14px rgba(20,6,30,.65),0 0 24px rgba(240,190,100,.35)}
+.sub{text-align:center;color:#f3e3f5;margin:0 0 28px;text-shadow:0 1px 10px rgba(20,6,30,.8)}
+.card{
+  position:relative;overflow:hidden;z-index:2;margin-top:6px;
+  background:rgba(255,252,255,.93);backdrop-filter:blur(8px);
+  border:1px solid #eadcf2;border-radius:30px;
+  padding:clamp(22px,5vw,42px);
+  box-shadow:0 18px 55px rgba(10,4,25,.45)
+}
+.card:before{
+  content:"";position:absolute;inset:0 0 auto;height:5px;
+  background:linear-gradient(90deg,#b99bd3,#e8c879,#b99bd3)
+}
+.card:after{
+  content:"✦";position:absolute;right:24px;top:18px;
+  color:#e1c27c;font-size:1.1rem;opacity:.8
+}
+.date{text-align:center;color:#a27b32;font-weight:750;font-size:1.02rem;margin:8px 0 25px}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.unit{
+  background:linear-gradient(160deg,#fbf6ff,#f1e6f8);
+  border:1px solid #e7d8ef;border-radius:19px;text-align:center;padding:20px 8px
+}
+.num{
+  font-size:clamp(2rem,7vw,3.8rem);font-weight:800;line-height:1.1;
+  color:var(--purple);font-variant-numeric:tabular-nums
+}
+.unit span{display:block;color:var(--muted);font-size:.88rem;margin-top:8px}
+.work{
+  margin-top:18px;padding:20px;border-radius:19px;
+  background:linear-gradient(110deg,#f0e5f7,#fff7e5);
+  border:1px solid #eee0ef;display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.work strong{font-size:clamp(2rem,6vw,3rem);color:#a27b32;font-variant-numeric:tabular-nums}
+.work small{display:block;color:var(--muted);line-height:1.5}
+.hours{
+  margin-top:18px;padding:18px 20px;border-radius:19px;
+  background:linear-gradient(110deg,#fff7e5,#f0e5f7);border:1px solid #eee0ef
+}
+.hours-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hours small{display:block;color:var(--muted);line-height:1.5}
+.hours strong{display:block;text-align:right;font-size:clamp(1.5rem,5vw,2.2rem);color:var(--purple-deep);font-variant-numeric:tabular-nums}
+.hours .track{margin-top:12px;height:8px}
+.progress-wrap{margin-top:24px}
+.progress-head{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.9rem;margin-bottom:9px}
+.progress-head b{color:var(--purple-deep)}
+.track{height:11px;background:#eee5f2;border-radius:99px;overflow:hidden;border:1px solid #e5d8eb}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#b99bd3,#e4c477);border-radius:99px;transition:width .5s}
+.note{text-align:center;color:var(--purple-deep);font-size:.9rem;margin:22px 0 0}
+.footer{text-align:center;color:#f1dff3;text-shadow:0 1px 8px rgba(20,6,30,.9);font-size:.78rem;margin-top:18px}
+@media(max-width:480px){
+  .hero{height:clamp(400px,62vh,520px)}.hours-top{flex-direction:column;align-items:flex-start}.hours strong{text-align:left}
+  body{padding:14px}.countdown{gap:7px}.unit{padding:16px 4px;border-radius:14px}
+  .unit span{font-size:.75rem}.work{padding:16px}.boat{width:88%}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" class="bgsky" aria-hidden="true"></canvas>
+<main>
+  <div class="hero">
+  <svg class="boat" viewBox="0 0 320 140" role="img" aria-label="หญิงสาวผมทองและชายหนุ่มนั่งเรือถือโคมร่วมกัน">
+      <defs>
+        <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7a4a35"/><stop offset=".35" stop-color="#3b2236"/><stop offset="1" stop-color="#140a1d"/>
+        </linearGradient>
+        <linearGradient id="hair" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffeaa6"/><stop offset=".5" stop-color="#f4c85a"/><stop offset="1" stop-color="#d79a35"/>
+        </linearGradient>
+        <linearGradient id="skinL" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#9c6a63"/><stop offset=".6" stop-color="#f0bf9d"/><stop offset="1" stop-color="#ffe2bd"/>
+        </linearGradient>
+        <linearGradient id="skinR" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0" stop-color="#8c5f5c"/><stop offset=".6" stop-color="#e8b490"/><stop offset="1" stop-color="#ffdcb5"/>
+        </linearGradient>
+        <linearGradient id="dressG" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f0b6e4"/><stop offset=".45" stop-color="#b283dd"/><stop offset="1" stop-color="#4f2c82"/>
+        </linearGradient>
+        <linearGradient id="shirtR" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0" stop-color="#6e5560"/><stop offset=".6" stop-color="#d8c3a8"/><stop offset="1" stop-color="#fff0cf"/>
+        </linearGradient>
+        <radialGradient id="lglow">
+          <stop offset="0" stop-color="#ffe0a0" stop-opacity=".95"/>
+          <stop offset=".3" stop-color="#ffbb5c" stop-opacity=".4"/>
+          <stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="lbody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff5cf"/><stop offset=".6" stop-color="#ffc766"/><stop offset="1" stop-color="#f08a36"/>
+        </linearGradient>
+        <radialGradient id="underlight">
+          <stop offset="0" stop-color="#ffc870" stop-opacity=".5"/><stop offset="1" stop-color="#ffc870" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="blur2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <ellipse cx="160" cy="124" rx="170" ry="16" fill="url(#underlight)"/>
+      <ellipse class="ripple" cx="160" cy="124" rx="150" ry="12" fill="none" stroke="#f3cf85" stroke-opacity=".35"/>
+      <ellipse class="ripple r2" cx="160" cy="124" rx="150" ry="12" fill="none" stroke="#f3cf85" stroke-opacity=".3"/>
+
+      <use href="#vessel" transform="translate(0,248) scale(1,-1)" opacity=".26" filter="url(#blur2)"/>
+      <g id="vessel">
+      <!-- oar -->
+      <line x1="216" y1="80" x2="272" y2="128" stroke="#2a1630" stroke-width="3.4" stroke-linecap="round"/>
+      <ellipse cx="274" cy="129" rx="8" ry="3" fill="#2a1630"/>
+
+      <!-- young man (right) -->
+      <path d="M178 60 Q170 76 171 98 L216 98 Q214 74 204 58 Q191 52 178 60Z" fill="url(#shirtR)"/>
+      <path d="M180 62 Q176 80 177 98 L190 98 L191 58Z" fill="#5a3526"/>
+      <path d="M204 59 Q212 76 213 98 L201 98 L198 60Z" fill="#3f2419"/>
+      <path d="M190 52 L198 52 L199 62 L190 62Z" fill="#fff0cf" opacity=".9"/>
+      <rect x="189.5" y="49" width="8" height="9" rx="3" fill="url(#skinR)"/>
+      <ellipse cx="194" cy="44" rx="9" ry="10.5" fill="url(#skinR)"/>
+      <path d="M184.5 44 Q182 29 196 30 Q207 32 204 45 Q202 37 196 36 Q190 36 187 41Z" fill="#4b2a1c"/>
+      <path d="M185 38 Q183 34 187 31" stroke="#6b3d28" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="190" cy="45" r="1" fill="#2a1520"/><circle cx="198" cy="45" r="1" fill="#2a1520"/>
+      <path d="M191 51 Q194 53 197 51" stroke="#a45a55" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <path d="M181 68 Q170 64 163 52" stroke="#e5d0b2" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M181 68 Q170 64 163 52" stroke="#5a3526" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <circle cx="161" cy="48" r="3.2" fill="#ffdcb5"/>
+
+      <!-- young woman (left): braided golden hair flowing into the water -->
+      <path d="M112 40 Q99 44 100 62 Q100 80 105 93 L133 93 Q137 70 135 54 Q131 38 121 36 Q115 36 112 40Z" fill="#d89c3a"/>
+      <path d="M108 66 Q101 90 84 102 Q60 117 34 119 Q12 121 -10 133" stroke="url(#hair)" stroke-width="8" stroke-linecap="round" fill="none" filter="url(#soft)"/>
+      <path d="M108 66 Q101 90 84 102 Q60 117 34 119 Q12 121 -10 133" stroke="#b97722" stroke-opacity=".55" stroke-width="8" stroke-dasharray="2.2 3.4" fill="none"/>
+      <path d="M104 74 Q96 100 70 112 Q40 124 10 128" stroke="#ffeaa8" stroke-opacity=".5" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <circle cx="100" cy="86" r="2.2" fill="#fff"/><circle cx="82" cy="103" r="2.2" fill="#ffb6d5"/>
+      <circle cx="56" cy="115" r="2.2" fill="#fff"/><circle cx="30" cy="120" r="2.2" fill="#ffb6d5"/>
+      <path d="M108 62 Q102 80 103 98 L142 98 Q142 76 132 60 Q120 55 108 62Z" fill="url(#dressG)"/>
+      <path d="M120 60 L133 60 Q139 74 140 98 L130 98 Q131 76 120 60Z" fill="#ffd9f0" opacity=".25"/>
+      <path d="M112 62 Q121 68 130 62" stroke="#ffd9f0" stroke-opacity=".6" stroke-width="1.4" fill="none"/>
+      <rect x="116.5" y="50" width="8" height="10" rx="3" fill="url(#skinL)"/>
+      <ellipse cx="121" cy="46" rx="8.8" ry="10" fill="url(#skinL)"/>
+      <path d="M111.5 47 Q108 31 122 33 Q134 35 131.5 48 Q129 39 121 40 Q114 41 111.5 47Z" fill="#f4c85a"/>
+      <path d="M112 44 Q111 36 117 34" stroke="#ffeaa6" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="117" cy="47" r="1" fill="#3a2030"/><circle cx="125" cy="47" r="1" fill="#3a2030"/>
+      <path d="M118 52 Q121 54.5 124 52" stroke="#c4605f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <circle cx="115" cy="50.5" r="2" fill="#ff9aa0" opacity=".35"/><circle cx="127" cy="50.5" r="2" fill="#ff9aa0" opacity=".35"/>
+      <path d="M130 68 Q144 64 152 52" stroke="#c69ae8" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <circle cx="153" cy="48" r="3.2" fill="#ffe2bd"/>
+
+      <!-- gondola hull with curled prows -->
+      <path d="M16 80 Q160 106 298 78 Q292 110 250 120 Q160 132 70 122 Q30 114 16 80Z" fill="url(#hull)"/>
+      <path d="M296 80 Q322 56 307 30 Q301 17 290 24" stroke="#4a2638" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M296 80 Q322 56 307 30 Q301 17 290 24" stroke="#ffcf8a" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round" fill="none" transform="translate(-2,0)"/>
+      <path d="M18 80 Q2 68 8 50" stroke="#4a2638" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M8 50 Q8 40 18 41" stroke="#2a1630" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <rect x="15" y="41" width="6" height="9" rx="1.4" fill="#ffc062"/><circle cx="18" cy="45" r="11" fill="url(#lglow)" opacity=".8"/>
+      <path d="M16 80 Q160 106 298 78" stroke="#ffd491" stroke-opacity=".8" stroke-width="2" fill="none"/>
+      <path d="M30 96 Q160 116 284 92" stroke="#ffcb7d" stroke-opacity=".22" stroke-width="1" fill="none"/>
+      <path d="M48 108 Q160 124 268 106" stroke="#ffcb7d" stroke-opacity=".14" stroke-width="1" fill="none"/>
+      </g>
+
+      <!-- lantern held by both -->
+      <g class="held-lantern">
+        <circle cx="157" cy="38" r="62" fill="url(#lglow)"/>
+        <path d="M147 30 Q157 21 167 30 L164 47 L150 47Z" fill="url(#lbody)"/>
+        <path d="M152 24 L152 47 M157 22 L157 47 M162 24 L162 47" stroke="#c46f2a" stroke-opacity=".45" stroke-width=".8"/>
+        <rect x="149" y="46" width="16" height="2.6" rx="1.2" fill="#b4602a"/>
+        <circle cx="157" cy="39" r="3.2" fill="#fffbe6"/>
+      </g>
+    </svg>
+  <div class="eyebrow">✦ A little magic, a little closer ✦</div>
+  <h1>อีกนิดเดียวก็ถึงวันสุดท้ายแล้ว ✨</h1>
+  <p class="sub">เหมือนแสงโคมลอยบนท้องฟ้า อีกไม่นานก็ถึงวันของเรา</p>
+  </div>
+  <section class="card">
+    <div class="date">วันสุดท้ายของการฝึกงาน · 31 มีนาคม 2570</div>
+    <div class="countdown" aria-label="เวลาที่เหลือ">
+      <div class="unit"><div class="num" id="days">—</div><span>วัน</span></div>
+      <div class="unit"><div class="num" id="hours">—</div><span>ชั่วโมง</span></div>
+      <div class="unit"><div class="num" id="minutes">—</div><span>นาที</span></div>
+      <div class="unit"><div class="num" id="seconds">—</div><span>วินาที</span></div>
+    </div>
+    <div class="work">
+      <div><b>วันทำงานที่เหลือโดยประมาณ</b><small>ไม่นับเสาร์–อาทิตย์และวันหยุดที่ระบุไว้ 4 วัน</small></div>
+      <strong id="workdays">77</strong>
+    </div>
+    <div class="hours">
+      <div class="hours-top">
+        <div><b>เวลาทำงาน</b><small>เข้างาน 09:00 · เลิกงาน 17:30 น.</small><small id="shiftState">—</small></div>
+        <strong id="shiftLeft">—</strong>
+      </div>
+      <div class="track"><div class="bar" id="shiftBar"></div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-head"><span>ความคืบหน้าการฝึกงาน</span><b id="percent">—</b></div>
+      <div class="track"><div class="bar" id="bar"></div></div>
+    </div>
+    <p class="note" id="message">วันนี้ผ่านไปอีกหนึ่งวันแล้ว สู้ ๆ นะ 💜</p>
+  </section>
+  <div class="footer">✦ Follow your own light · อัปเดตอัตโนมัติทุกวินาที ✦</div>
+</main>
+<script>
+/* ---------- Countdown ---------- */
+const start = new Date(2026, 11, 1, 0, 0, 0);
+const deadline = new Date(2027, 2, 31, 23, 59, 59);
+const holidays = new Set(["2026-12-10","2026-12-31","2027-01-01","2027-02-22"]);
+function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function remainingWorkdays(now){
+  let count=0, d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  const last=new Date(2027,2,31);
+  while(d<=last){if(d.getDay()!==0 && d.getDay()!==6 && !holidays.has(dateKey(d)))count++;d.setDate(d.getDate()+1)}
+  return count;
+}
+function fmtHMS(ms){
+  const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
+  return [h,m,sec].map(v=>String(v).padStart(2,"0")).join(":");
+}
+function updateShift(now){
+  const y=now.getFullYear(),mo=now.getMonth(),d=now.getDate();
+  const open=new Date(y,mo,d,9,0,0),close=new Date(y,mo,d,17,30,0);
+  const off=now.getDay()===0||now.getDay()===6||holidays.has(dateKey(now));
+  const L=document.getElementById("shiftLeft"),S=document.getElementById("shiftState"),B=document.getElementById("shiftBar");
+  let pct=0;
+  if(off){L.textContent="วันหยุด";S.textContent="วันนี้ไม่มีเวลางาน พักผ่อนเต็มที่นะ 💜"}
+  else if(now<open){L.textContent=fmtHMS(open-now);S.textContent="อีกกี่เวลาจะถึงเวลาเข้างาน 09:00"}
+  else if(now<close){L.textContent=fmtHMS(close-now);S.textContent="เหลือเวลาอีกเท่านี้ก่อนเลิกงาน 17:30";pct=(now-open)/(close-open)*100}
+  else{L.textContent="เลิกงานแล้ว 🎉";S.textContent="วันนี้ทำงานครบแล้ว ขอบคุณตัวเองหนึ่งที";pct=100}
+  B.style.width=pct+"%";
+}
+function update(){
+  const now=new Date();
+  let diff=Math.max(0,deadline-now);
+  const day=Math.floor(diff/86400000); diff%=86400000;
+  const hour=Math.floor(diff/3600000); diff%=3600000;
+  const minute=Math.floor(diff/60000); diff%=60000;
+  const second=Math.floor(diff/1000);
+  document.getElementById("days").textContent=day;
+  document.getElementById("hours").textContent=String(hour).padStart(2,"0");
+  document.getElementById("minutes").textContent=String(minute).padStart(2,"0");
+  document.getElementById("seconds").textContent=String(second).padStart(2,"0");
+  document.getElementById("workdays").textContent=remainingWorkdays(now);
+  updateShift(now);
+  const total=deadline-start, elapsed=Math.min(total,Math.max(0,now-start));
+  const pct=Math.max(0,Math.min(100,elapsed/total*100));
+  document.getElementById("percent").textContent=pct.toFixed(1)+"%";
+  document.getElementById("bar").style.width=pct+"%";
+  document.getElementById("message").textContent=now>deadline?"จบภารกิจฝึกงานแล้ว! ภูมิใจในตัวเองได้เลย 🎉":"อีกวันเดียวที่ผ่านไป คืออีกวันที่เข้าใกล้อิสระ 💜";
+}
+update();setInterval(update,1000);
+
+/* ---------- Night sky with hundreds of floating lanterns ---------- */
+(function(){
+  const cv=document.getElementById("sky"), ctx=cv.getContext("2d");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W=0,H=0,HZ=0,bokeh=[],stars=[],lanterns=[],shimmer=[],hills=[],clouds=[];
+  const rand=(a,b)=>a+Math.random()*(b-a);
+
+  function spawnY(z){return HZ-6+z*(H+40-HZ)}
+  function makeLantern(fresh){
+    const z=Math.random()**1.7;
+    const l={z,x:rand(-10,W+10),s:1.6+z*17,v:.05+z*.3,ph:rand(0,6.28),fl:rand(0,6.28),hue:Math.floor(rand(0,3))};
+    l.y=fresh?rand(-20,spawnY(z)):spawnY(z);
+    return l;
+  }
+  function init(){
+    stars=Array.from({length:Math.round(W*HZ/1300)},()=>({x:rand(0,W),y:rand(0,HZ*.8),r:rand(.3,1.4),ph:rand(0,6.28)}));
+    const n=Math.max(150,Math.min(420,Math.round(W*H/3200)));
+    lanterns=Array.from({length:n},()=>makeLantern(true)).sort((a,b)=>a.z-b.z);
+    bokeh=Array.from({length:Math.round(W*HZ/900)},()=>({x:rand(0,W),y:rand(0,HZ*1.02),r:rand(3,16),ph:rand(0,6.28),c:Math.floor(rand(0,3))}));
+    clouds=Array.from({length:8},()=>({x:rand(0,W),y:rand(HZ*.18,HZ*.9),w:rand(W*.25,W*.6),h:rand(18,46),v:rand(.004,.012),a:rand(.18,.38)}));
+    shimmer=Array.from({length:90},()=>({x:rand(0,W),y:rand(HZ+4,H),w:rand(8,46),ph:rand(0,6.28)}));
+    hills=[];
+    for(let x=0;x<=W+20;x+=20)hills.push(HZ-4-Math.abs(Math.sin(x*.006)*14+Math.sin(x*.021+1)*5));
+  }
+  function resize(){
+    const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+    W=r.width;H=r.height;HZ=H*.62;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);init();
+  }
+  function glow(x,y,r,rgb,a){
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);
+    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+  }
+
+  const bgImg=new Image();let bgReady=false;
+  bgImg.onload=()=>{bgReady=true;document.body.classList.add('has-bg')};bgImg.src="background.jpg";
+  function drawBackdrop(t,dt){
+    if(bgReady){
+      const k=Math.max(W/bgImg.naturalWidth,H/bgImg.naturalHeight),w=bgImg.naturalWidth*k,h=bgImg.naturalHeight*k;
+      ctx.drawImage(bgImg,(W-w)/2,(H-h)/2,w,h);return;
+    }
+    let g=ctx.createLinearGradient(0,0,0,HZ);
+    g.addColorStop(0,"#2a1238");g.addColorStop(.3,"#5a2a58");g.addColorStop(.6,"#a8475f");g.addColorStop(.85,"#e8845a");g.addColorStop(1,"#ffbe6e");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,HZ);
+    for(const s of stars){
+      ctx.globalAlpha=.3+.6*(.5+.5*Math.sin(t*.0015+s.ph));
+      ctx.fillStyle="#fff4dc";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    glow(W*.5,HZ,W*.7,"255,190,110",.5);
+    glow(W*.76,HZ*.28,W*.16,"255,226,170",.28);
+    // soft clouds
+    for(const c of clouds){
+      if(!reduce){c.x+=c.v*dt;if(c.x-c.w>W)c.x=-c.w;}
+      ctx.save();ctx.translate(c.x,c.y);ctx.scale(1,c.h/c.w);
+      const cg=ctx.createRadialGradient(0,0,0,0,0,c.w*.5);
+      cg.addColorStop(0,`rgba(255,170,150,${c.a})`);cg.addColorStop(.5,`rgba(150,90,190,${c.a*.7})`);cg.addColorStop(1,"rgba(90,50,140,0)");
+      ctx.fillStyle=cg;ctx.beginPath();ctx.arc(0,0,c.w*.5,0,6.283);ctx.fill();ctx.restore();
+    }
+    // out-of-focus bokeh lights
+    const BK=["255,150,160","255,185,100","255,225,150"];
+    for(const b of bokeh){
+      const tw=.65+.35*Math.sin(t*.0013+b.ph),bg=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
+      bg.addColorStop(0,`rgba(${BK[b.c]},${.16*tw})`);bg.addColorStop(.8,`rgba(${BK[b.c]},${.3*tw})`);bg.addColorStop(1,`rgba(${BK[b.c]},0)`);
+      ctx.fillStyle=bg;ctx.fillRect(b.x-b.r,b.y-b.r,b.r*2,b.r*2);
+    }
+    // hills + tree line
+    ctx.fillStyle="#1d1038";ctx.beginPath();ctx.moveTo(0,HZ+1);
+    hills.forEach((y,i)=>ctx.lineTo(i*20,y));ctx.lineTo(W,HZ+1);ctx.closePath();ctx.fill();
+    // water
+    g=ctx.createLinearGradient(0,HZ,0,H);
+    g.addColorStop(0,"#8a4056");g.addColorStop(.2,"#3d1b40");g.addColorStop(1,"#12081a");
+    ctx.fillStyle=g;ctx.fillRect(0,HZ,W,H-HZ);
+    // golden light path on water
+    const lp=ctx.createLinearGradient(0,HZ,0,H);
+    lp.addColorStop(0,"rgba(255,200,120,.5)");lp.addColorStop(1,"rgba(255,200,120,0)");
+    ctx.fillStyle=lp;ctx.beginPath();ctx.moveTo(W*.46,HZ);ctx.lineTo(W*.54,HZ);ctx.lineTo(W*.72,H);ctx.lineTo(W*.28,H);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#ffd890";ctx.lineWidth=1;
+    for(const s of shimmer){
+      ctx.globalAlpha=.06+.2*(.5+.5*Math.sin(t*.002+s.ph));
+      const dx=Math.sin(t*.0007+s.ph)*6;
+      ctx.beginPath();ctx.moveTo(s.x+dx,s.y);ctx.lineTo(s.x+dx+s.w,s.y);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  function drawLantern(l,t){
+    const f=.82+.18*Math.sin(t*.005+l.fl), a=.5+.5*l.z, s=l.s;
+    const rgb=["255,150,150","255,185,100","255,225,150"][l.hue], pal=[["#ffe3e3","#ff9fab","#e0607c"],["#fff1cc","#ffc062","#ee8434"],["#fffbe0","#ffe08a","#f3a847"]][l.hue];
+    const ry=2*HZ-l.y;
+    if(ry>HZ&&ry<H+20){
+      ctx.globalAlpha=(.12+.3*l.z)*f;ctx.fillStyle=`rgb(${rgb})`;
+      ctx.beginPath();ctx.ellipse(l.x+Math.sin(t*.002+l.ph)*2,ry,s*.5,s*.62,0,0,6.283);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    glow(l.x,l.y,s*4,rgb,.5*f*a);
+    // paper body (rounded, slightly wider at the bottom)
+    const bg=ctx.createLinearGradient(0,l.y-s*.65,0,l.y+s*.65);
+    bg.addColorStop(0,pal[0]);bg.addColorStop(.55,pal[1]);bg.addColorStop(1,pal[2]);
+    ctx.globalAlpha=Math.min(1,a*f+.1);ctx.fillStyle=bg;
+    ctx.beginPath();
+    ctx.moveTo(l.x-s*.36,l.y-s*.55);
+    ctx.quadraticCurveTo(l.x,l.y-s*.8,l.x+s*.36,l.y-s*.55);
+    ctx.lineTo(l.x+s*.46,l.y+s*.55);ctx.lineTo(l.x-s*.46,l.y+s*.55);ctx.closePath();ctx.fill();
+    if(s>5){
+      ctx.strokeStyle="rgba(190,100,40,.45)";ctx.lineWidth=Math.max(.5,s*.04);
+      for(const k of [-.18,0,.18]){ctx.beginPath();ctx.moveTo(l.x+k*s*.8,l.y-s*.7);ctx.lineTo(l.x+k*s*1.2,l.y+s*.55);ctx.stroke();}
+      ctx.fillStyle="#b4602a";ctx.fillRect(l.x-s*.46,l.y+s*.55,s*.92,Math.max(1,s*.1));
+      ctx.fillStyle="#fffbe8";ctx.globalAlpha=a*f;ctx.beginPath();ctx.arc(l.x,l.y+s*.32,s*.13,0,6.283);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  let last=0;
+  function frame(t){
+    const dt=Math.min(50,t-(last||t));last=t;
+    ctx.clearRect(0,0,W,H);drawBackdrop(t,dt);
+    for(const l of lanterns){
+      if(!reduce){
+        l.y-=l.v*dt*.06;l.x+=Math.sin(t*.0005+l.ph)*.06*(l.z+.2);
+        if(l.y<-30){Object.assign(l,makeLantern(false));}
+      }
+      drawLantern(l,t);
+    }
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  resize();
+  if("ResizeObserver" in window)new ResizeObserver(()=>{resize();if(reduce)frame(0)}).observe(cv);
+  else addEventListener("resize",resize);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
